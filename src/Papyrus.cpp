@@ -102,6 +102,37 @@ namespace
 
 		return createdRef.get();
 	}
+
+	bool DeleteReference(RE::StaticFunctionTag*, RE::TESObjectREFR* akReference)
+	{
+		if (!akReference) {
+			logs::warn("[GoodsInTransitSKSE] DeleteReference failed: akReference is None");
+			return false;
+		}
+
+		const auto formID = akReference->GetFormID();
+		if (!akReference->IsDynamicForm()) {
+			logs::warn("[GoodsInTransitSKSE] DeleteReference failed: reference is not dynamic, ref={:08X}", formID);
+			return false;
+		}
+
+		if (akReference->IsMarkedForDeletion()) {
+			logs::info("[GoodsInTransitSKSE] DeleteReference succeeded: ref={:08X}", formID);
+			return true;
+		}
+
+		akReference->Disable();
+		akReference->SetDelete(true);
+
+		if (!akReference->IsMarkedForDeletion()) {
+			logs::warn("[GoodsInTransitSKSE] DeleteReference failed: reference was not marked for deletion, ref={:08X}", formID);
+			return false;
+		}
+
+		logs::info("[GoodsInTransitSKSE] DeleteReference succeeded: ref={:08X}", formID);
+
+		return true;
+	}
 }
 
 namespace Papyrus
@@ -110,6 +141,7 @@ namespace Papyrus
 	{
 		a_vm->RegisterFunction("TestNativeBridge", SCRIPT_NAME, TestNativeBridge, true);
 		a_vm->RegisterFunction("CreateReferenceAtLocation", SCRIPT_NAME, CreateReferenceAtLocation, true);
+		a_vm->RegisterFunction("DeleteReference", SCRIPT_NAME, DeleteReference, true);
 
 		return true;
 	}
