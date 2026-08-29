@@ -1,17 +1,12 @@
-# SKSE Plugin Template
+# Goods In Transit SKSE
 
-Minimal reusable starter project for developing SKSE64 plugins with CommonLibSSE-NG and XMake.
+Minimal SKSE64 plugin for native helpers used by Goods In Transit.
 
-The template provides a known-working baseline for:
+The plugin is built with CommonLibSSE-NG and XMake, and installs as:
 
-- CommonLibSSE-NG
-- C++23
-- XMake builds
-- SKSE plugin generation
-- MO2 deployment through `XSE_TES5_MODS_PATH`
-- Basic plugin logging
-
-The included plugin is intentionally minimal and can be used as a smoke test before starting actual development.
+```text
+Goods In Transit [DEV]\SKSE\Plugins\GoodsInTransit.dll
+```
 
 ## Requirements
 
@@ -20,124 +15,56 @@ The included plugin is intentionally minimal and can be used as a smoke test bef
 - SKSE64
 - Address Library for SKSE Plugins
 
-## Clone
+## Native API
 
-Clone recursively so CommonLibSSE-NG and its dependencies are included:
+The plugin registers native functions on the Papyrus script class `GIT_Native`:
 
-```powershell
-git clone --recurse-submodules <repository-url>
+```papyrus
+bool Function TestNativeBridge() Global Native
 ```
 
-If the repository was already cloned normally:
-
-```powershell
-git submodule update --init --recursive
+```papyrus
+ObjectReference Function CreateReferenceAtLocation(
+    Form akBaseObject,
+    Cell akCell,
+    float afX,
+    float afY,
+    float afZ,
+    float afRotX,
+    float afRotY,
+    float afRotZ
+) Global Native
 ```
+
+`CreateReferenceAtLocation` is currently a diagnostic primitive only. It supports interior cells, requires `akBaseObject` to be placeable as a `TESBoundObject`, converts Papyrus degree rotation values to engine radians, creates a non-persistent reference through `RE::TESDataHandler::CreateReferenceAtLocation`, and returns the created `ObjectReference` or `None`.
 
 ## Build
 
 From the project root:
 
 ```powershell
-xmake build
-```
-
-To perform a clean configuration first:
-
-```powershell
-xmake f -c
-xmake build
+xmake build GoodsInTransit
 ```
 
 ## MO2 Deployment
 
-Set the user environment variable:
-
-```text
-XSE_TES5_MODS_PATH
-```
-
-to the MO2 `mods` directory for the Skyrim instance you are developing against.
-
-Example:
-
-```text
-D:\Modding\Skyrim\MyInstance\mods
-```
-
-Then deploy the plugin with:
+Set `XSE_TES5_MODS_PATH` to the MO2 `mods` directory, then run:
 
 ```powershell
-xmake install
+xmake install GoodsInTransit
 ```
 
-The normal development loop is:
+For the current development environment this installs to:
 
 ```text
-edit
-→ xmake build
-→ xmake install
-→ launch Skyrim through SKSE
-→ inspect plugin log
+F:\Modding\Skyrim\Ancestries\mods\Goods In Transit [DEV]\SKSE\Plugins\GoodsInTransit.dll
 ```
 
-## Starting a New Plugin
+## Notes
 
-When creating a project from this template, update the project identity in `xmake.lua`.
-
-Change:
-
-```lua
-set_project("skse-plugin-template")
-```
-
-and:
-
-```lua
-target("skse-plugin-template")
-    add_rules("commonlibsse-ng.plugin", {
-        name = "skse-plugin-template",
-        author = "hoskonen",
-        description = "Reusable SKSE64 plugin template using CommonLibSSE-NG"
-    })
-```
-
-to the name, author, description, and version appropriate for the new plugin.
-
-Also replace this README with documentation for the actual plugin.
-
-## Project Structure
-
-```text
-skse-plugin-template/
-├─ lib/
-│  └─ commonlibsse-ng/   # Git submodule
-├─ src/
-│  ├─ main.cpp
-│  └─ pch.h
-├─ .gitignore
-├─ .gitmodules
-├─ EXCEPTIONS
-├─ LICENSE
-├─ README.md
-└─ xmake.lua
-```
-
-Generated build directories such as `.xmake/`, `.vs/`, `build/`, and `vsxmake*/` are not committed.
-
-## Visual Studio
-
-The project can be edited directly in Visual Studio Folder View.
-
-A Visual Studio project can also be generated with XMake:
-
-```powershell
-xmake project -k vsxmake
-```
-
-## License
-
-See [LICENSE](LICENSE) and [EXCEPTIONS](EXCEPTIONS).
+- Do not modify files under `lib/commonlibsse-ng`.
+- Exterior/worldspace placement, movement, cleanup, persistence management, serialization, hooks, and delivery logic are not implemented yet.
+- Expected SKSE log file: `Documents\My Games\Skyrim Special Edition\SKSE\GoodsInTransit.log`.
 
 ## Credits
 
